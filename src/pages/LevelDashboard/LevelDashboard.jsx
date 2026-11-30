@@ -1,134 +1,702 @@
-import XPCatcherSection from "../../components/PlayAndEarn/GameContainer/XPCatcher";
-import { useState } from "react";
-import { Bell, Menu, Home, Wallet, Gift, UserRound, Zap, ClipboardList, Flame, Play, Users, Magnet, Gamepad2, ArrowRight, ChevronRight, Sparkles, Coins, Star, CheckCircle2, X, Info, LockKeyhole, Check } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import {
+  Bell,
+  CheckCircle2,
+  Gift,
+  Home,
+  Menu,
+  RotateCcw,
+  Sparkles,
+  UserRound,
+  Wallet,
+  X,
+  Zap,
+} from "lucide-react";
 import { levelData } from "../../data/levelData";
+import { LevelHero } from "../../components/LevelHero/LevelHero";
+import { LevelRoadmap } from "../../components/LevelRoadmap/LevelRoadmap";
+import { EarnMoreXP } from "../../components/EarnMoreXP/EarnMoreXP";
+import XPCatcherSection from "../../components/PlayAndEarn/GameContainer/XPCatcher";
+import { XPActivity } from "../../components/XPActivity/XPActivity";
+import { NextLevelReward } from "../../components/NextLevelReward/NextLevelReward";
+import { LevelUpModal } from "../../components/LevelUpModal/LevelUpModal";
+import {
+  DashboardEmptyState,
+  DashboardErrorState,
+  DashboardSkeleton,
+} from "../../components/DashboardStates/DashboardStates";
+import {
+  EarnView,
+  ProfileView,
+  RewardsView,
+  WalletView,
+} from "../../components/SecondaryViews/SecondaryViews";
 import styles from "./LevelDashboard.module.css";
 
-const earningItems = [
-  { title: "Watch & Earn", description: "Watch eligible videos", reward: "+50 XP", icon: Play, tone: "purple" },
-  { title: "Daily Tasks", description: "Complete daily activities", reward: "+30 XP", icon: ClipboardList, tone: "green" },
-  { title: "Refer & Earn", description: "Invite friends to VELOOP", reward: "+100 XP", icon: Users, tone: "gold" },
-  { title: "XP Catcher", description: "Catch XP orbs and coins", reward: "+10 XP", icon: Magnet, tone: "blue" },
-  { title: "Mini Games", description: "Play skill-based games", reward: "+75 XP", icon: Gamepad2, tone: "purple" },
-  { title: "Streak Bonus", description: "Keep your streak alive", reward: "+25 XP", icon: Flame, tone: "orange" },
+const NAV_ITEMS = [
+  { id: "Home", label: "Home", icon: Home },
+  { id: "Earn", label: "Earn", icon: Zap },
+  { id: "Rewards", label: "Rewards", icon: Gift },
+  { id: "Wallet", label: "Wallet", icon: Wallet },
+  { id: "Profile", label: "Profile", icon: UserRound },
 ];
-const navItems = [{ label: "Home", icon: Home }, { label: "Earn", icon: Zap }, { label: "Rewards", icon: Gift }, { label: "Wallet", icon: Wallet }, { label: "Profile", icon: UserRound }];
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good Morning";
+  if (hour < 17) return "Good Afternoon";
+  return "Good Evening";
+}
 
 export default function LevelDashboard() {
   const [activeNav, setActiveNav] = useState("Home");
-  const [notice, setNotice] = useState("");
-  const [showRewardInfo, setShowRewardInfo] = useState(false);
-  const [showLevelInfo, setShowLevelInfo] = useState(false);
-  const [selectedEarn, setSelectedEarn] = useState(null);
-  const [demoTaskDone, setDemoTaskDone] = useState(false);
-  const currentXp = levelData.currentXp ?? 6420;
-  const targetXp = levelData.nextLevelXp ?? 8000;
-  const currentLevel = levelData.currentLevel ?? 4;
+  const [uiState, setUiState] = useState("normal"); // "normal" | "loading" | "empty" | "error"
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [levelUpOpen, setLevelUpOpen] = useState(false);
+  const [selectedEarnId, setSelectedEarnId] = useState(null);
+  const [toast, setToast] = useState("");
+
+  // Interactive Demo Session State
+  const [currentXp, setCurrentXp] = useState(levelData.currentXp);
+  const [currentLevel, setCurrentLevel] = useState(levelData.currentLevel);
+  const [hasCelebratedLvl5, setHasCelebratedLvl5] = useState(false);
+  const [dailyTasks, setDailyTasks] = useState(levelData.initialDailyTasks);
+  const [activities, setActivities] = useState(levelData.initialActivities);
+  const [todayXp, setTodayXp] = useState(levelData.todayBoost.xpEarnedToday);
+  const [todayVes, setTodayVes] = useState(levelData.todayBoost.vesEarnedToday);
+  const [wallet, setWallet] = useState(levelData.wallet);
+  const [streakClaimed, setStreakClaimed] = useState(false);
+  const [bestGameScore, setBestGameScore] = useState(92);
+
   const nextLevel = currentLevel + 1;
-  const nextLevelData = levelData.levels.find((item) => item.level === nextLevel);
-  const progress = Math.min(100, Math.round(currentXp / targetXp * 100));
+  const targetXp =
+    levelData.levels.find((l) => l.level === nextLevel)?.xpRequired ??
+    levelData.nextLevelXp;
+  const currentLevelObj = levelData.levels.find((l) => l.level === currentLevel);
+  const nextLevelObj = levelData.levels.find((l) => l.level === nextLevel);
+
+  const computedLevels = useMemo(
+    () =>
+      levelData.levels.map((lvl) => {
+        if (lvl.level < currentLevel) return { ...lvl, status: "completed" };
+        if (lvl.level === currentLevel) return { ...lvl, status: "current" };
+        if (lvl.level === currentLevel + 1) return { ...lvl, status: "next" };
+        return { ...lvl, status: "locked" };
+      }),
+    [currentLevel]
+  );
+
+  const progress = Math.min(100, Math.round((currentXp / targetXp) * 100));
   const remainingXp = Math.max(0, targetXp - currentXp);
-  const preview = (name) => setNotice(`${name} is a concept preview. No real XP or wallet rewards are issued in this demo.`);
-  const earnDetails = {
-    "Watch & Earn": { heading: "Watch eligible content", body: "A future earning flow may reward users for completing eligible videos. This prototype does not play videos or issue XP.", status: "Concept preview", action: "Preview unavailable" },
-    "Daily Tasks": { heading: "Daily activity checklist", body: "Complete daily activities to build a habit and track progress. The checklist below is interactive demo state only.", status: "Demo interaction", action: "Mark demo task" },
-    "Refer & Earn": { heading: "Invite your friends", body: "A referral feature would provide a shareable invite link and reward eligibility details. Referral tracking is not connected in this frontend.", status: "Concept preview", action: "Referral link unavailable" },
-    "Mini Games": { heading: "Skill-based mini games", body: "More skill-based games could appear here. XP Catcher is the playable game currently included in this prototype.", status: "Coming soon", action: "Not available yet" },
-    "Streak Bonus": { heading: "Keep your streak alive", body: "A streak system could track consecutive active days and show the next bonus. No streak is tracked by this demo.", status: "Concept preview", action: "Streak tracking unavailable" },
-  };
+  const tasksDoneCount =
+    levelData.todayBoost.tasksCompleted -
+    1 +
+    dailyTasks.filter((t) => t.completed).length;
 
-  return <main className={styles.dashboard}><div className={styles.container}>
-    <header className={styles.header}>
-      <button className={styles.iconButton} aria-label="Open menu" onClick={() => preview("Menu")}><Menu size={20} /></button>
-      <a className={styles.brand} href="#home"><span className={styles.brandMark}><Sparkles size={19} /></span><span><strong>VELOOP</strong><small>REWARDS</small></span></a>
-      <button className={`${styles.iconButton} ${styles.notification}`} aria-label="Notifications" onClick={() => preview("Notifications")}><Bell size={19} /><i /></button>
-    </header>
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+  }, []);
 
-    <section className={styles.welcome} id="home">
-      <div><p className={styles.kicker}>YOUR REWARDS JOURNEY</p><h1>Good morning, VELOOPER! <span>👋</span></h1><p>Level up your journey and unlock exciting rewards every day.</p></div>
-      <div className={styles.demoTag}><span /> DEMO EXPERIENCE</div>
-    </section>
+  const awardDemoProgress = useCallback(
+    ({ title, category, xp, ves = 0, tone = "gold" }) => {
+      if (xp <= 0 && ves <= 0) return;
 
-    <section className={styles.heroGrid}>
-      <article className={styles.levelHero}>
-        <div className={styles.heroTopline}><span className={styles.eyebrow}>YOUR CURRENT LEVEL</span><span className={styles.liveBadge}><span /> IN PROGRESS</span></div>
-        <div className={styles.levelMain}>
-          <div className={styles.levelBadge}><span>LEVEL</span><strong>{String(currentLevel).padStart(2, "0")}</strong><small>{levelData.levelName ?? "Pathfinder"}</small></div>
-          <div className={styles.xpSummary}><span className={styles.xpLabel}>TOTAL EXPERIENCE</span><strong>{currentXp.toLocaleString("en-IN")} <small>XP</small></strong><span className={styles.nextTarget}>to reach Level {String(nextLevel).padStart(2, "0")}</span></div>
-        </div>
-        <div className={styles.progressHeader}><span>LEVEL PROGRESS</span><strong>{progress}%</strong></div>
-        <div className={styles.progressTrack} role="progressbar" aria-label="Level progress" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }} /></div>
-        <div className={styles.progressFooter}><span>{currentXp.toLocaleString("en-IN")} XP</span><span>{targetXp.toLocaleString("en-IN")} XP</span></div>
-        <div className={styles.remaining}><Zap size={14} /><strong>{remainingXp.toLocaleString("en-IN")} XP</strong> left to Level {String(nextLevel).padStart(2, "0")}</div>
-      </article>
+      setCurrentXp((prev) => {
+        const nextTotal = prev + xp;
+        if (
+          currentLevel === 4 &&
+          nextTotal >= levelData.nextLevelXp &&
+          !hasCelebratedLvl5
+        ) {
+          setHasCelebratedLvl5(true);
+          window.setTimeout(() => setLevelUpOpen(true), 450);
+        }
+        return nextTotal;
+      });
 
-      <article className={styles.boostCard}>
-        <div className={styles.sectionTop}><div><p className={styles.eyebrow}>KEEP YOUR MOMENTUM</p><h2>Today’s Boost</h2></div><span className={styles.boostIcon}><Zap size={18} /></span></div>
-        <div className={styles.boostStats}>
-          <div className={styles.boostStat}><span className={`${styles.statIcon} ${styles.purple}`}><Star size={17} /></span><strong>215 XP</strong><small>XP earned</small></div>
-          <div className={styles.boostStat}><span className={`${styles.statIcon} ${styles.gold}`}><ClipboardList size={17} /></span><strong>4 / 8</strong><small>Tasks done</small></div>
-          <div className={styles.boostStat}><span className={`${styles.statIcon} ${styles.orange}`}><Flame size={17} /></span><strong>7 Days</strong><small>Current streak</small></div>
-        </div>
-        <p className={styles.demoNote}>Illustrative daily activity · Demo data</p>
-      </article>
-    </section>
+      setTodayXp((prev) => prev + xp);
+      setTodayVes((prev) => prev + ves);
+      if (ves > 0) {
+        setWallet((prev) => ({ ...prev, vesBalance: prev.vesBalance + ves }));
+      }
 
-<section className={styles.roadmapSection} aria-labelledby="roadmap-title">
-      <div className={styles.roadmapHeading}>
-        <div><p className={styles.eyebrow}>YOUR JOURNEY</p><h2 id="roadmap-title">Level Roadmap</h2><p>See what you’ve achieved and what’s waiting ahead.</p></div>
-        <button className={styles.infoButton} type="button" aria-label="About level progression" aria-expanded={showLevelInfo} onClick={() => setShowLevelInfo((value) => !value)}><Info size={17} /></button>
+      const now = new Date();
+      const timeLabel = `Today, ${now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}`;
+
+      setActivities((prev) => [
+        {
+          id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          category,
+          xp,
+          ves,
+          time: timeLabel,
+          tone,
+          isDemo: true,
+        },
+        ...prev,
+      ]);
+    },
+    [currentLevel, hasCelebratedLvl5]
+  );
+
+  const handleRoundComplete = useCallback(
+    ({ score, earnedXp, earnedVes }) => {
+      if (score > bestGameScore) setBestGameScore(score);
+      if (earnedXp > 0 || earnedVes > 0) {
+        awardDemoProgress({
+          title: `XP Catcher (Score ${score})`,
+          category: "Games",
+          xp: earnedXp,
+          ves: earnedVes,
+          tone: "purple",
+        });
+      }
+    },
+    [bestGameScore, awardDemoProgress]
+  );
+
+  const handleToggleTask = useCallback(
+    (taskId) => {
+      setDailyTasks((prev) =>
+        prev.map((task) => {
+          if (task.id !== taskId) return task;
+          const nextDone = !task.completed;
+          if (nextDone) {
+            awardDemoProgress({
+              title: task.title,
+              category: "Tasks",
+              xp: task.xp,
+              ves: 5,
+              tone: "green",
+            });
+            showToast(`Demo task completed: +${task.xp} XP & +5 VEs logged.`);
+          } else {
+            setCurrentXp((xpVal) => Math.max(0, xpVal - task.xp));
+            setTodayXp((xpVal) => Math.max(0, xpVal - task.xp));
+          }
+          return { ...task, completed: nextDone };
+        })
+      );
+    },
+    [awardDemoProgress, showToast]
+  );
+
+  const handleClaimStreak = useCallback(() => {
+    if (streakClaimed) return;
+    setStreakClaimed(true);
+    awardDemoProgress({
+      title: "7-Day Streak Bonus",
+      category: "Streaks",
+      xp: 25,
+      ves: 5,
+      tone: "ember",
+    });
+    showToast("Demo streak bonus claimed: +25 XP & +5 VEs added to session.");
+  }, [streakClaimed, awardDemoProgress, showToast]);
+
+  const handleResetDemo = useCallback(() => {
+    setCurrentXp(levelData.currentXp);
+    setCurrentLevel(levelData.currentLevel);
+    setHasCelebratedLvl5(false);
+    setDailyTasks(levelData.initialDailyTasks);
+    setActivities(levelData.initialActivities);
+    setTodayXp(levelData.todayBoost.xpEarnedToday);
+    setTodayVes(levelData.todayBoost.vesEarnedToday);
+    setWallet(levelData.wallet);
+    setStreakClaimed(false);
+    setUiState("normal");
+    setSelectedEarnId(null);
+    showToast("Demo session reset to default Level 04 state.");
+  }, [showToast]);
+
+  const handleClaimLevelUp = useCallback(() => {
+    setLevelUpOpen(false);
+    if (currentLevel < 5) {
+      setCurrentLevel(5);
+      setWallet((prev) => ({
+        ...prev,
+        vesBalance: prev.vesBalance + levelData.nextLevelReward,
+        gemsBalance: prev.gemsBalance + levelData.nextLevelRewardGems,
+      }));
+      showToast("Level 05 Champion rewards added to your demo wallet!");
+    } else {
+      showToast("Level-Up preview complete!");
+    }
+  }, [currentLevel, showToast]);
+
+  const scrollToGame = useCallback(() => {
+    setActiveNav("Home");
+    setUiState("normal");
+    window.setTimeout(() => {
+      document.getElementById("xp-catcher")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  }, []);
+
+  const jumpToEarnCard = useCallback((earnId) => {
+    setActiveNav("Home");
+    setUiState("normal");
+    setSelectedEarnId(earnId);
+    window.setTimeout(() => {
+      document.getElementById("earning-options")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  }, []);
+
+  const triggerLoadingPreview = useCallback(() => {
+    setUiState("loading");
+    window.setTimeout(() => setUiState("normal"), 1200);
+  }, []);
+
+  return (
+    <main className={styles.dashboard}>
+      <div className={styles.ambientTop} aria-hidden="true" />
+      <div className={styles.container}>
+        {/* Responsive Glass Top Navigation Header */}
+        <header className={styles.header}>
+          <div className={styles.headerLeft}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label="Open navigation & QA menu"
+              aria-expanded={menuOpen}
+              onClick={() => {
+                setMenuOpen((v) => !v);
+                setNotifOpen(false);
+              }}
+            >
+              <Menu size={19} />
+            </button>
+
+            <a
+              className={styles.brand}
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                setActiveNav("Home");
+                setUiState("normal");
+              }}
+            >
+              <span className={styles.brandMark}>
+                <Sparkles size={18} />
+              </span>
+              <span>
+                <strong>VELOOP</strong>
+                <small>REWARDS</small>
+              </span>
+            </a>
+          </div>
+
+          {/* Desktop Center Navigation */}
+          <nav className={styles.desktopNav} aria-label="Primary navigation">
+            {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                className={`${styles.desktopNavItem} ${
+                  activeNav === id ? styles.desktopNavActive : ""
+                }`}
+                onClick={() => {
+                  setActiveNav(id);
+                  setMenuOpen(false);
+                }}
+              >
+                <Icon size={15} />
+                <span>{label}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className={styles.headerRight}>
+            <button
+              type="button"
+              className={styles.xpHeaderPill}
+              onClick={() => setActiveNav("Wallet")}
+              title="Open Wallet & Activity"
+            >
+              <Zap size={13} />
+              <span className="tabularNums">{currentXp.toLocaleString("en-IN")} XP</span>
+            </button>
+
+            <div className={styles.notifWrap}>
+              <button
+                type="button"
+                className={`${styles.iconButton} ${styles.notification}`}
+                aria-label="Notifications"
+                aria-expanded={notifOpen}
+                onClick={() => {
+                  setNotifOpen((v) => !v);
+                  setMenuOpen(false);
+                }}
+              >
+                <Bell size={18} />
+                <i aria-hidden="true" />
+              </button>
+
+              {notifOpen && (
+                <div className={styles.popover} role="dialog" aria-label="Notifications">
+                  <div className={styles.popoverHead}>
+                    <strong>Notifications</strong>
+                    <button
+                      type="button"
+                      onClick={() => setNotifOpen(false)}
+                      aria-label="Close notifications"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                  <ul className={styles.notifList}>
+                    <li>
+                      <span className={styles.notifDotGold} />
+                      <div>
+                        <strong>Level 05 Milestone Close</strong>
+                        <small>
+                          {remainingXp > 0
+                            ? `${remainingXp.toLocaleString("en-IN")} XP left to unlock 500 VEs.`
+                            : "Milestone reached! Open celebration."}
+                        </small>
+                      </div>
+                    </li>
+                    <li>
+                      <span className={styles.notifDotGreen} />
+                      <div>
+                        <strong>XP Catcher Live</strong>
+                        <small>Play 18-second skill rounds to test demo XP updates.</small>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Slide-Down Quick Menu & QA Drawer */}
+        {menuOpen && (
+          <div className={styles.menuDrawer} role="region" aria-label="Quick menu and prototype controls">
+            <div className={styles.menuDrawerTop}>
+              <strong>Quick Navigation &amp; Prototype States</strong>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className={styles.menuDrawerGrid}>
+              <div className={styles.menuGroup}>
+                <span>Pages</span>
+                <div className={styles.menuBtnRow}>
+                  {NAV_ITEMS.map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={activeNav === id ? styles.menuBtnActive : ""}
+                      onClick={() => {
+                        setActiveNav(id);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.menuGroup}>
+                <span>Test UI States</span>
+                <div className={styles.menuBtnRow}>
+                  <button
+                    type="button"
+                    className={uiState === "normal" ? styles.menuBtnActive : ""}
+                    onClick={() => {
+                      setActiveNav("Home");
+                      setUiState("normal");
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Normal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveNav("Home");
+                      triggerLoadingPreview();
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Loading Skeleton
+                  </button>
+                  <button
+                    type="button"
+                    className={uiState === "empty" ? styles.menuBtnActive : ""}
+                    onClick={() => {
+                      setActiveNav("Home");
+                      setUiState("empty");
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Empty State
+                  </button>
+                  <button
+                    type="button"
+                    className={uiState === "error" ? styles.menuBtnActive : ""}
+                    onClick={() => {
+                      setActiveNav("Home");
+                      setUiState("error");
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Error State
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLevelUpOpen(true);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Level-Up Modal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleResetDemo();
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <RotateCcw size={12} /> Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Active View Content */}
+        {activeNav === "Home" && (
+          <>
+            <section className={styles.welcome} id="home">
+              <div>
+                <p className={styles.kicker}>YOUR REWARDS JOURNEY</p>
+                <h1>
+                  {getGreeting()}, {levelData.userName}!{" "}
+                  <span aria-hidden="true">👋</span>
+                </h1>
+                <p>
+                  Level up your journey, play skill challenges, and unlock rewards every day.
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.demoTag}
+                onClick={() => setActiveNav("Profile")}
+                title="Open Prototype & QA Controls"
+              >
+                <span className={styles.demoDot} /> DEMO EXPERIENCE
+              </button>
+            </section>
+
+            {uiState === "loading" && <DashboardSkeleton />}
+            {uiState === "empty" && (
+              <DashboardEmptyState
+                onStartEarning={scrollToGame}
+                onResetDemo={handleResetDemo}
+              />
+            )}
+            {uiState === "error" && (
+              <DashboardErrorState onRetry={triggerLoadingPreview} />
+            )}
+
+            {uiState === "normal" && (
+              <>
+                <LevelHero
+                  currentLevel={currentLevel}
+                  levelName={currentLevelObj?.name ?? levelData.levelName}
+                  currentXp={currentXp}
+                  nextLevel={nextLevel}
+                  nextLevelName={nextLevelObj?.name ?? levelData.nextLevelName}
+                  targetXp={targetXp}
+                  todayBoost={{
+                    ...levelData.todayBoost,
+                    xpEarnedToday: todayXp,
+                    tasksCompleted: tasksDoneCount,
+                  }}
+                  onPlayGame={scrollToGame}
+                  onOpenEarn={() => setActiveNav("Earn")}
+                  onSelectEarnId={jumpToEarnCard}
+                />
+
+                <LevelRoadmap
+                  levels={computedLevels}
+                  currentLevel={currentLevel}
+                  currentXp={currentXp}
+                  onPreviewLevelUp={() => setLevelUpOpen(true)}
+                />
+
+                <div className={styles.playActivityGrid}>
+                  <XPCatcherSection
+                    currentLevel={currentLevel}
+                    nextLevel={nextLevel}
+                    currentXp={currentXp}
+                    targetXp={targetXp}
+                    onRoundComplete={handleRoundComplete}
+                    onBackToDashboard={() =>
+                      document.getElementById("home")?.scrollIntoView({ behavior: "smooth" })
+                    }
+                  />
+
+                  <XPActivity
+                    activities={activities}
+                    totalXpToday={todayXp}
+                    totalVesToday={todayVes}
+                    onStartEarning={scrollToGame}
+                    compact
+                  />
+                </div>
+
+                <EarnMoreXP
+                  opportunities={levelData.earningOpportunities}
+                  selectedId={selectedEarnId}
+                  onSelectId={setSelectedEarnId}
+                  dailyTasks={dailyTasks}
+                  onToggleTask={handleToggleTask}
+                  streakClaimedToday={streakClaimed}
+                  onClaimStreakBonus={handleClaimStreak}
+                  onLaunchGame={scrollToGame}
+                  onOpenFullEarnView={() => setActiveNav("Earn")}
+                />
+
+                <NextLevelReward
+                  nextLevel={nextLevel}
+                  nextLevelName={nextLevelObj?.name ?? levelData.nextLevelName}
+                  vesAmount={levelData.nextLevelReward}
+                  gemsAmount={levelData.nextLevelRewardGems}
+                  remainingXp={remainingXp}
+                  progress={progress}
+                  rewardDescription={levelData.rewardDescription}
+                  onOpenRewards={() => setActiveNav("Rewards")}
+                  onPreviewLevelUp={() => setLevelUpOpen(true)}
+                />
+              </>
+            )}
+          </>
+        )}
+
+        {activeNav === "Earn" && (
+          <EarnView
+            opportunities={levelData.earningOpportunities}
+            dailyTasks={dailyTasks}
+            onToggleTask={handleToggleTask}
+            streakClaimedToday={streakClaimed}
+            onClaimStreakBonus={handleClaimStreak}
+            onLaunchGame={scrollToGame}
+            onBackHome={() => setActiveNav("Home")}
+          />
+        )}
+
+        {activeNav === "Rewards" && (
+          <RewardsView
+            levels={computedLevels}
+            currentLevel={currentLevel}
+            nextLevel={nextLevel}
+            nextLevelName={nextLevelObj?.name ?? levelData.nextLevelName}
+            remainingXp={remainingXp}
+            progress={progress}
+            vesAmount={levelData.nextLevelReward}
+            gemsAmount={levelData.nextLevelRewardGems}
+            onPreviewLevelUp={() => setLevelUpOpen(true)}
+            onBackHome={() => setActiveNav("Home")}
+          />
+        )}
+
+        {activeNav === "Wallet" && (
+          <WalletView
+            wallet={wallet}
+            currentXp={currentXp}
+            activities={activities}
+            todayXp={todayXp}
+            todayVes={todayVes}
+            onStartEarning={scrollToGame}
+            onBackHome={() => setActiveNav("Home")}
+          />
+        )}
+
+        {activeNav === "Profile" && (
+          <ProfileView
+            userName={levelData.userName}
+            currentLevel={currentLevel}
+            levelName={currentLevelObj?.name ?? levelData.levelName}
+            currentXp={currentXp}
+            streakDays={levelData.todayBoost.streakDays}
+            bestGameScore={bestGameScore}
+            uiState={uiState}
+            onChangeUiState={setUiState}
+            onPreviewLevelUp={() => setLevelUpOpen(true)}
+            onResetDemo={handleResetDemo}
+            onBackHome={() => setActiveNav("Home")}
+          />
+        )}
+
+        {/* Toast Feedback */}
+        {toast && (
+          <div className={styles.toast} role="status">
+            <span>{toast}</span>
+            <button
+              type="button"
+              onClick={() => setToast("")}
+              aria-label="Dismiss notification"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
+        {/* Sticky Mobile Bottom Navigation */}
+        <nav className={styles.bottomNav} aria-label="Mobile navigation">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`${styles.navItem} ${
+                activeNav === id ? styles.navActive : ""
+              }`}
+              onClick={() => {
+                setActiveNav(id);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <footer className={styles.footer}>
+          <span>
+            <CheckCircle2 size={14} /> VELOOP REWARDS
+          </span>
+          <small>
+            Frontend Prototype · Illustrative demo data only · No live wallet crediting
+          </small>
+        </footer>
       </div>
-      {showLevelInfo && <p className={styles.infoPanel}>XP helps you progress through VELOOP Rewards levels. The roadmap below is an illustrative frontend preview; official thresholds and rewards depend on the platform’s reward configuration.</p>}
-      <div className={styles.roadmapGrid}>
-        {levelData.levels.map((item) => {
-          const isCompleted = item.status === "completed";
-          const isCurrent = item.status === "current";
-          const isNext = item.status === "next" || item.status === "upcoming";
-          return <article key={item.level} className={`${styles.levelTile} ${isCompleted ? styles.levelCompleted : ""} ${isCurrent ? styles.levelCurrent : ""} ${isNext ? styles.levelNext : ""} ${item.status === "locked" ? styles.levelLocked : ""}`}>
-            <div className={styles.tileTop}><span>LEVEL {String(item.level).padStart(2, "0")}</span>{isCompleted ? <Check size={16} /> : isCurrent ? <Star size={16} /> : isNext ? <Gift size={16} /> : <LockKeyhole size={15} />}</div>
-            <h3>{item.name}</h3><p>{item.reward}</p>
-            <strong>{isCompleted ? "Completed" : isCurrent ? "You are here" : isNext ? "Next milestone" : "Locked"}</strong>
-            {isCurrent && <span className={styles.currentTileTag}>CURRENT</span>}
-          </article>;
-        })}
-      </div>
-    </section>
 
-    <section className={styles.earnSection}>
-      <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>MAKE EVERY ACTION COUNT</p><h2>Earn More</h2><p>Explore fun activities and earn eligible rewards.</p></div><button className={styles.roundArrow} aria-label="Scroll to earning options" onClick={() => document.getElementById("earning-options")?.scrollIntoView({ behavior: "smooth" })}><ArrowRight size={19} /></button></div>
-      <div className={styles.earningGrid} id="earning-options">{earningItems.map(({ title, description, reward, icon: Icon, tone }) => <button key={title} className={`${styles.earningCard} ${selectedEarn === title ? styles.earningSelected : ""}`} aria-expanded={selectedEarn === title} onClick={() => title === "XP Catcher" ? document.getElementById("xp-catcher")?.scrollIntoView({ behavior: "smooth" }) : setSelectedEarn(selectedEarn === title ? null : title)}><span className={`${styles.earningIcon} ${styles[tone]}`}><Icon size={21} /></span><span className={styles.earningText}><strong>{title}</strong><small>{description}</small><em>{reward}</em></span><span className={styles.cardArrow}><ChevronRight size={17} /></span><span className={styles.comingSoon}>{title === "XP Catcher" ? "PLAY NOW" : "Coming Soon"}</span></button>)}</div>
-      {selectedEarn && earnDetails[selectedEarn] && <article className={styles.earnDetailPanel} aria-live="polite">
-        <div className={styles.earnDetailHeader}>
-          <div><p className={styles.eyebrow}>{earnDetails[selectedEarn].status}</p><h3>{earnDetails[selectedEarn].heading}</h3></div>
-          <button type="button" className={styles.detailClose} aria-label="Close details" onClick={() => setSelectedEarn(null)}><X size={17}/></button>
-        </div>
-        <p>{earnDetails[selectedEarn].body}</p>
-        {selectedEarn === "Daily Tasks" ? <div className={styles.demoTaskRow}><span>{demoTaskDone ? "Demo task completed" : "Try the interactive demo task"}</span><button type="button" className={styles.demoTaskButton} onClick={() => setDemoTaskDone((done) => !done)}>{demoTaskDone ? "Undo" : "Mark complete"}</button></div> : <span className={styles.earnDetailAction}>{earnDetails[selectedEarn].action}</span>}
-      </article>}
-    </section>
-
-
-    <XPCatcherSection />
-
-    <section className={styles.rewardBanner} aria-labelledby="next-reward-title">
-      <div className={styles.rewardCopy}>
-        <p className={styles.eyebrow}>YOUR NEXT MILESTONE</p>
-        <h2 id="next-reward-title">Level {String(nextLevel).padStart(2, "0")} · {nextLevelData?.name ?? levelData.nextLevelName ?? "Next Level"}</h2>
-        <p>{remainingXp.toLocaleString("en-IN")} XP remaining to reach your next milestone.</p>
-        <div className={styles.rewardProgressMeta}><span>Progress to unlock</span><strong>{progress}%</strong></div>
-        <div className={styles.rewardProgressTrack} role="progressbar" aria-label="Progress toward next level reward" aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${progress}%` }} /></div>
-        <div className={styles.rewardActions}>
-          <button className={styles.rewardButton} type="button" onClick={() => setShowRewardInfo((value) => !value)} aria-expanded={showRewardInfo}> {showRewardInfo ? "Hide reward details" : "View reward details"} <ArrowRight size={16} /></button>
-          <button className={styles.infoButton} type="button" aria-label="Reward information" aria-expanded={showRewardInfo} onClick={() => setShowRewardInfo((value) => !value)}><Info size={17} /></button>
-        </div>
-        {showRewardInfo && <div className={styles.rewardInfoPanel}><strong>{levelData.nextLevelRewardLabel ?? `${levelData.nextLevelReward} VEs`} · Demo reward preview</strong><span>{levelData.rewardDescription ?? "The displayed reward is associated with the next level according to the current reward configuration."} This is not a confirmed or claimable wallet credit.</span></div>}
-      </div>
-      <div className={styles.rewardArt} aria-hidden="true"><div className={styles.rewardGlow} /><div className={styles.rewardChest}><Gift size={47} /></div><div className={styles.rewardGem}><Sparkles size={25} /></div><div className={styles.rewardCoins}><Coins size={31} /></div></div>
-      <span className={styles.rewardDemo}>DEMO REWARD PREVIEW · LOCKED</span>
-    </section>
-
-    {notice && <div className={styles.notice} role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={16} /></button></div>}
-    <nav className={styles.bottomNav} aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => <button key={label} className={`${styles.navItem} ${activeNav === label ? styles.navActive : ""}`} onClick={() => { setActiveNav(label); if (label !== "Home") preview(label); }}><Icon size={19} /><span>{label}</span></button>)}</nav>
-    <footer className={styles.footer}><span><CheckCircle2 size={14} /> VELOOP REWARDS</span><small>Frontend prototype · Demo data only</small></footer>
-  </div></main>;
+      {/* Level-Up Celebration Modal */}
+      <LevelUpModal
+        open={levelUpOpen}
+        level={5}
+        levelName="Champion"
+        vesReward={levelData.nextLevelReward}
+        gemsReward={levelData.nextLevelRewardGems}
+        perks={levelData.levels.find((l) => l.level === 5)?.perks}
+        onClaim={handleClaimLevelUp}
+        onClose={() => setLevelUpOpen(false)}
+      />
+    </main>
+  );
 }

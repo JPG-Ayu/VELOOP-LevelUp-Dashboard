@@ -1,37 +1,166 @@
-@import "./tokens.css";*{box-sizing:border-box}html{min-width:320px;background:var(--vl-bg)}body{margin:0;min-width:320px;background:var(--vl-bg);color:var(--vl-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}button{font:inherit}a{color:inherit;text-decoration:none}::selection{background:rgba(214,173,85,.28);color:var(--vl-text)}#root{min-height:100vh}:focus-visible{outline:2px solid var(--vl-gold);outline-offset:3px}
+@import "./tokens.css";
 
-/* PHASE 8 — polished interactions and motion */
-@keyframes vlFadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-@keyframes vlProgressReveal {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+
+html {
+  min-width: 320px;
+  background: var(--vl-bg);
+  scroll-behavior: smooth;
 }
-@keyframes vlSoftPulse {
-  0%, 100% { box-shadow: 0 0 0 rgba(214,173,85,0); }
-  50% { box-shadow: 0 0 18px rgba(214,173,85,.11); }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  overflow-x: hidden;
+  background: var(--vl-bg);
+  color: var(--vl-text);
+  font-family: var(--vl-font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-button, a, [role="button"] {
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--vl-font-display);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(214, 173, 85, 0.28);
+  color: var(--vl-text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+a,
+[role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
-button:not(:disabled), a, [role="button"] {
-  transition: transform .18s ease, filter .18s ease, border-color .2s ease, background-color .2s ease;
+
+button:not(:disabled),
+a,
+[role="button"] {
+  transition:
+    transform 0.2s var(--vl-ease-out),
+    filter 0.2s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.25s ease;
 }
-button:not(:disabled):active, [role="button"]:active {
-  transform: scale(.985);
+
+button:not(:disabled):active,
+[role="button"]:active {
+  transform: scale(0.98);
 }
+
 :focus-visible {
-  outline: 2px solid var(--vl-gold);
+  outline: 2px solid var(--vl-gold-soft);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
+
+/* Shared Motion Keyframes */
+@keyframes vlFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vlFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vlScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes vlFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes vlShimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes vlSoftPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 12px rgba(214, 173, 85, 0.16));
+  }
+  50% {
+    filter: drop-shadow(0 0 24px rgba(214, 173, 85, 0.34));
+  }
+}
+
+@keyframes vlSkeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
+    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }

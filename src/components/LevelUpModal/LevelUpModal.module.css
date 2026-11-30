@@ -1,0 +1,254 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(8, 10, 20, 0.82);
+  backdrop-filter: blur(12px);
+  animation: vlFadeIn 0.25s ease-out;
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 28px 24px 22px;
+  border: 1px solid rgba(240, 217, 154, 0.45);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(214, 173, 85, 0.22), transparent 52%),
+    linear-gradient(165deg, #25283d 0%, #151828 65%, #111320 100%);
+  box-shadow:
+    0 30px 90px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 240, 190, 0.2);
+  text-align: center;
+  animation: vlScaleIn 0.34s var(--vl-ease-spring);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--vl-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--vl-muted);
+  cursor: pointer;
+}
+
+.closeBtn:hover {
+  color: var(--vl-text);
+  border-color: var(--vl-border-hover);
+}
+
+.ambientParticles span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: vlFloatSlow 3.6s ease-in-out infinite;
+}
+
+.spark1 {
+  top: 22%;
+  left: 16%;
+  background: #f5d888;
+  box-shadow: 0 0 12px #f5d888;
+}
+
+.spark2 {
+  top: 26%;
+  right: 14%;
+  background: #c59bff;
+  box-shadow: 0 0 12px #c59bff;
+  animation-delay: 0.7s !important;
+}
+
+.spark3 {
+  top: 44%;
+  left: 11%;
+  background: #88d8b0;
+  box-shadow: 0 0 10px #88d8b0;
+  animation-delay: 1.4s !important;
+}
+
+.spark4 {
+  top: 41%;
+  right: 12%;
+  background: #f5d888;
+  box-shadow: 0 0 10px #f5d888;
+  animation-delay: 1.9s !important;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(214, 173, 85, 0.36);
+  border-radius: 999px;
+  background: rgba(214, 173, 85, 0.12);
+  color: var(--vl-gold-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.header h2 {
+  margin: 4px 0 0;
+  font-size: clamp(28px, 6vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(180deg, #fff6d9 0%, #e4b656 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.header p {
+  margin: 0;
+  color: var(--vl-text-secondary);
+  font-size: 14px;
+}
+
+.header strong {
+  color: var(--vl-gold-soft);
+}
+
+.crestStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 20px;
+}
+
+.orbitalLeft,
+.orbitalRight {
+  position: absolute;
+  animation: vlFloatSlow 3.4s ease-in-out infinite;
+}
+
+.orbitalLeft {
+  left: 18%;
+  top: 20%;
+}
+
+.orbitalRight {
+  right: 17%;
+  bottom: 16%;
+  animation-delay: 1.1s;
+}
+
+.rewardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.rewardCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px;
+  border: 1px solid rgba(214, 173, 85, 0.25);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rewardToken {
+  margin-bottom: 4px;
+}
+
+.rewardCard strong {
+  color: var(--vl-gold-bright);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.rewardCard span {
+  color: var(--vl-muted);
+  font-size: 11px;
+}
+
+.perkList {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.perkList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--vl-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--vl-text-secondary);
+  font-size: 12.5px;
+}
+
+.perkIcon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(214, 173, 85, 0.14);
+  color: var(--vl-gold-soft);
+  flex-shrink: 0;
+}
+
+.perkCheck {
+  margin-left: auto;
+  color: var(--vl-success);
+  flex-shrink: 0;
+}
+
+.claimBtn {
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #c9912f 0%, #f6da8a 50%, #c68a24 100%);
+  color: #181410;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 10px 30px rgba(214, 173, 85, 0.28);
+  cursor: pointer;
+}
+
+.claimBtn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.demoNote {
+  margin: 12px 0 0;
+  color: var(--vl-subtle);
+  font-size: 10.5px;
+}

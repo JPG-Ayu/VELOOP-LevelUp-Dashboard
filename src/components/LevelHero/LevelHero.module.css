@@ -1,0 +1,443 @@
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  gap: 18px;
+}
+
+.levelCard,
+.boostCard {
+  position: relative;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--vl-border);
+  border-radius: var(--vl-radius-lg);
+  background: linear-gradient(155deg, rgba(38, 43, 66, 0.92), rgba(22, 25, 42, 0.96));
+  box-shadow: var(--vl-shadow-card);
+  backdrop-filter: blur(14px);
+}
+
+.levelCard {
+  border-color: rgba(214, 173, 85, 0.24);
+  overflow: visible;
+}
+
+.cardAura {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 18% 35%, rgba(214, 173, 85, 0.12), transparent 52%);
+  pointer-events: none;
+}
+
+.topline,
+.boostTop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--vl-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.toplineRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(125, 185, 154, 0.26);
+  border-radius: 999px;
+  background: rgba(125, 185, 154, 0.1);
+  color: var(--vl-success);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vl-success);
+  box-shadow: 0 0 8px var(--vl-success);
+}
+
+.mainRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 20px 0 22px;
+}
+
+.xpBlock {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.xpKicker {
+  color: var(--vl-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.xpValue {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.xpValue strong {
+  font-family: var(--vl-font-display);
+  font-size: clamp(30px, 3.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--vl-text);
+}
+
+.xpValue span {
+  color: var(--vl-gold-soft);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nextLevelLine {
+  margin: 2px 0 0;
+  color: var(--vl-muted);
+  font-size: 12.5px;
+}
+
+.nextLevelLine strong {
+  color: var(--vl-text-secondary);
+  font-weight: 600;
+}
+
+.progressSection {
+  position: relative;
+}
+
+.progressHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--vl-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.progressHeader strong {
+  color: var(--vl-gold-bright);
+  font-size: 12px;
+}
+
+.progressTrack {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.progressFill {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a87928 0%, #e5bc61 55%, #fff0bd 100%);
+  box-shadow: 0 0 18px rgba(214, 173, 85, 0.4);
+  transition: width 0.85s var(--vl-ease-out);
+  overflow: hidden;
+}
+
+.progressFill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: vlShimmerSweep 3.2s ease-in-out infinite;
+}
+
+.progressFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+  color: var(--vl-muted);
+  font-size: 11.5px;
+}
+
+.remainingTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vl-text-secondary);
+}
+
+.remainingTag svg,
+.remainingTag strong {
+  color: var(--vl-gold-soft);
+}
+
+.actionHub {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid var(--vl-border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.actionHubLabel {
+  color: var(--vl-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.actionPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actionPillPrimary,
+.actionPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actionPillPrimary {
+  border: 0;
+  background: linear-gradient(120deg, #f3d689, #c88e29);
+  color: #191614;
+  box-shadow: 0 6px 18px rgba(214, 173, 85, 0.22);
+}
+
+.actionPillPrimary:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.actionPill {
+  border: 1px solid var(--vl-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--vl-text-secondary);
+}
+
+.actionPill:hover {
+  border-color: var(--vl-border-strong);
+  color: var(--vl-gold-soft);
+  background: rgba(214, 173, 85, 0.09);
+  transform: translateY(-1px);
+}
+
+/* Boost Card */
+.boostCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.boostTop h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.boostBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid rgba(214, 173, 85, 0.32);
+  border-radius: 12px;
+  background: rgba(214, 173, 85, 0.12);
+  color: var(--vl-gold-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.statTile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border: 1px solid var(--vl-border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: transform 0.2s var(--vl-ease-out), border-color 0.2s ease;
+}
+
+.statTile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(214, 173, 85, 0.3);
+}
+
+.statIcon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.iconPurple {
+  color: #cbb0ff;
+  background: var(--vl-purple-soft);
+}
+
+.iconGold {
+  color: var(--vl-gold-soft);
+  background: var(--vl-gold-muted);
+}
+
+.iconEmber {
+  color: var(--vl-ember);
+  background: var(--vl-ember-soft);
+}
+
+.statTile strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--vl-text);
+}
+
+.statTile small {
+  color: var(--vl-muted);
+  font-size: 10.5px;
+}
+
+.recommendBox {
+  padding: 14px 15px;
+  border: 1px solid rgba(214, 173, 85, 0.24);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(214, 173, 85, 0.09), rgba(140, 174, 219, 0.05));
+}
+
+.recommendHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--vl-gold-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  margin-bottom: 6px;
+}
+
+.recommendBox p {
+  margin: 0 0 10px;
+  color: var(--vl-text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.recommendBox b,
+.recommendBox strong {
+  color: var(--vl-gold-bright);
+}
+
+.recommendBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vl-gold-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recommendBtn:hover {
+  color: var(--vl-gold-bright);
+  transform: translateX(2px);
+}
+
+@media (max-width: 960px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .levelCard,
+  .boostCard {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .mainRow {
+    gap: 15px;
+    margin: 16px 0 18px;
+  }
+
+  .statTile {
+    padding: 12px 6px;
+  }
+
+  .statTile strong {
+    font-size: 12.5px;
+  }
+
+  .statTile small {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .statGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statTile {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 10px 12px;
+  }
+
+  .statTile small {
+    margin-left: auto;
+  }
+}

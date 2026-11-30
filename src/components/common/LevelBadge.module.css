@@ -1,0 +1,96 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ambientGlow {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(18px);
+  opacity: 0.55;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.current .ambientGlow,
+.celebration .ambientGlow {
+  background: radial-gradient(circle, rgba(214, 173, 85, 0.45), transparent 70%);
+  animation: vlSoftPulse 4s ease-in-out infinite;
+}
+
+.completed .ambientGlow {
+  background: radial-gradient(circle, rgba(125, 185, 154, 0.25), transparent 70%);
+}
+
+.next .ambientGlow {
+  background: radial-gradient(circle, rgba(214, 173, 85, 0.24), transparent 70%);
+}
+
+.locked .ambientGlow {
+  opacity: 0;
+}
+
+.wrap:hover .ambientGlow {
+  opacity: 0.85;
+  transform: scale(1.06);
+}
+
+.sm {
+  width: 54px;
+}
+
+.md {
+  width: 72px;
+}
+
+.lg {
+  width: 104px;
+}
+
+.xl {
+  width: 138px;
+}
+
+.subLabel {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 173, 85, 0.32);
+  background: rgba(214, 173, 85, 0.12);
+  color: var(--vl-gold-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .lg {
+    width: 88px;
+  }
+
+  .xl {
+    width: 118px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lg {
+    width: 78px;
+  }
+}

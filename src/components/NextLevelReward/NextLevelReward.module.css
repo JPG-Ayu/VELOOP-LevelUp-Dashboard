@@ -1,0 +1,225 @@
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  padding: 26px 30px;
+  border: 1px solid var(--vl-border-strong);
+  border-radius: var(--vl-radius-lg);
+  background:
+    radial-gradient(circle at 82% 52%, rgba(214, 173, 85, 0.2), transparent 38%),
+    linear-gradient(125deg, rgba(40, 44, 68, 0.94), rgba(23, 26, 42, 0.98) 65%, rgba(43, 39, 58, 0.96));
+  box-shadow: var(--vl-shadow-card);
+  overflow: visible;
+}
+
+.banner:hover {
+  box-shadow: var(--vl-shadow-gold), var(--vl-shadow-card);
+}
+
+.ambientGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(214, 173, 85, 0.05), transparent 50%);
+}
+
+.copyCol {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+  min-width: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.eyebrow {
+  color: var(--vl-gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.lockBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(214, 173, 85, 0.28);
+  border-radius: 999px;
+  background: rgba(15, 17, 29, 0.45);
+  color: var(--vl-gold-soft);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.copyCol h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.6vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.subCopy {
+  margin: 6px 0 14px;
+  color: var(--vl-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.rewardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rewardChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(214, 173, 85, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12.5px;
+  color: var(--vl-gold-bright);
+}
+
+.progressWrap {
+  max-width: 390px;
+}
+
+.progressMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--vl-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.progressMeta strong {
+  color: var(--vl-gold-soft);
+}
+
+.progressTrack {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.progressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b88934, #f5da8c);
+  transition: width 0.75s var(--vl-ease-out);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.primaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #f3d689, #c88e29);
+  color: #191610;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(214, 173, 85, 0.24);
+}
+
+.primaryBtn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid var(--vl-border-strong);
+  border-radius: 999px;
+  background: rgba(214, 173, 85, 0.08);
+  color: var(--vl-gold-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghostBtn:hover {
+  background: rgba(214, 173, 85, 0.16);
+}
+
+.artCol {
+  flex: 0 0 190px;
+  display: grid;
+  place-items: center;
+  animation: vlFloatSlow 4.2s ease-in-out infinite;
+}
+
+.chestSvg {
+  width: 190px;
+  height: auto;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+}
+
+@media (max-width: 820px) {
+  .banner {
+    padding: 22px 20px;
+  }
+
+  .artCol {
+    flex-basis: 150px;
+  }
+
+  .chestSvg {
+    width: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .banner {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 20px 18px;
+  }
+
+  .artCol {
+    align-self: center;
+    flex-basis: auto;
+  }
+
+  .chestSvg {
+    width: 155px;
+  }
+
+  .progressWrap {
+    max-width: 100%;
+    width: 100%;
+  }
+}
