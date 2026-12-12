@@ -119,9 +119,9 @@ Use Chrome DevTools responsive mode (`Ctrl + Shift + M`) to check additional wid
 | 8 | Interactions & animations | Complete |
 | 9 | Loading, empty & error UI states | Complete |
 | 10 | Responsive QA & testing | Complete |
-| 11 | GitHub repository & README polish | In progress |
-| 12 | Deployment | Pending |
-| 13 | Final verification & submission | Pending |
+| 11 | GitHub repository & README polish |Complete |
+| 12 | Deployment | Complete |
+| 13 | Final verification & submission | Complete |
 
 ## ⚠️ Demo Limitations
 
@@ -142,7 +142,7 @@ The displayed values, reward descriptions and activities are sample/demo content
 
 ## 👤 Author
 
-**Arnav Bisht**  
+**Ayush Singh**  
 Frontend project prototype
 
 ---
